@@ -1,0 +1,15 @@
+{
+  "name": "artifacts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "index": "node scripts/build-index.mjs sites/public 公開の資料 && node scripts/build-index.mjs sites/private 非公開の資料",
+    "dev": "npm run index && npx wrangler dev",
+    "dev:private": "npm run index && npx wrangler dev --config wrangler.private.jsonc",
+    "deploy": "npm run index && npx wrangler deploy",
+    "deploy:private": "npm run index && npx wrangler deploy --config wrangler.private.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

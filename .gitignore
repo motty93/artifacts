@@ -1,0 +1,4 @@
+node_modules/
+.wrangler/
+# 索引はビルドのたびに作り直す生成物。コミットすると、資料を足すたびに差分が出て履歴が読みにくくなる
+sites/*/index.html
