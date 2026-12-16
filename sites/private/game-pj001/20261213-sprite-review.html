@@ -1,0 +1,387 @@
+<title>pj001 素体試作</title>
+<meta name="description" content="ゲーム pj001 の素体スプライト案を並べて、採用する案を選ぶための試作ページ">
+<meta name="date" content="2026-12-13">
+<meta name="keywords" content="game,sprite,pj001">
+<meta name="artifact-url" content="https://claude.ai/code/artifact/d43f211a-4f9a-4bcc-a5d7-d8995ccc3743">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#efe6d4; --surface:#e6dbc6; --sunken:#dccfb6;
+  --ink:#2a2335; --ink-soft:#574b5c; --ink-faint:#7d7064;
+  --line:#cbbda4; --line-soft:#dbcfb8;
+  --accent:#3f6287; --accent-soft:#e0e6ee;
+  --leather:#8a6f3c; --grass:#4a6436;
+  --chip:#241f30; --chip-alt:#2d2739;
+}
+:root:not([data-theme="light"]){ color-scheme:light }
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#171320; --surface:#201b2c; --sunken:#171320;
+    --ink:#e9e0d1; --ink-soft:#b3a7b4; --ink-faint:#8d8191;
+    --line:#352d46; --line-soft:#2a2438;
+    --accent:#83abd0; --accent-soft:#232c3a;
+    --leather:#b79a63; --grass:#7a9a5e;
+    --chip:#120f1a; --chip-alt:#1a1624;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#171320; --surface:#201b2c; --sunken:#171320;
+  --ink:#e9e0d1; --ink-soft:#b3a7b4; --ink-faint:#8d8191;
+  --line:#352d46; --line-soft:#2a2438;
+  --accent:#83abd0; --accent-soft:#232c3a;
+  --leather:#b79a63; --grass:#7a9a5e;
+  --chip:#120f1a; --chip-alt:#1a1624;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"Zen Kaku Gothic New",system-ui,sans-serif;
+  font-size:16px; line-height:1.85; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:62rem;margin:0 auto;padding:3rem 1.5rem 6rem;display:flex;flex-direction:column;gap:3.25rem}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.35}
+h1{font-size:clamp(1.9rem,4.5vw,2.6rem);font-weight:700;letter-spacing:.01em}
+h2{font-size:1.3rem;font-weight:700;display:flex;align-items:baseline;gap:.75rem}
+h3{font-size:1rem;font-weight:700;color:var(--ink)}
+p{margin:0}
+a{color:var(--accent)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+.eyebrow{
+  font-family:"DotGothic16",monospace; font-size:.8rem; letter-spacing:.14em;
+  color:var(--leather); text-transform:uppercase;
+}
+.num{
+  font-family:"DotGothic16",monospace;font-size:.95rem;color:var(--accent);
+  border:1px solid var(--line);background:var(--surface);
+  width:1.9rem;height:1.9rem;display:grid;place-items:center;flex:none;border-radius:2px;
+}
+.lede{color:var(--ink-soft);max-width:60ch}
+.meta{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--ink-faint);letter-spacing:.02em}
+
+section{display:flex;flex-direction:column;gap:1.25rem}
+.head{display:flex;flex-direction:column;gap:.4rem}
+
+/* スプライト表示面：両テーマで同じ暗い台紙に置き、絵の見え方を揃える */
+.chip{
+  background:
+    repeating-conic-gradient(var(--chip) 0% 25%, var(--chip-alt) 0% 50%) 0 0/24px 24px;
+  border:1px solid var(--line);border-radius:3px;
+  display:grid;place-items:center;padding:1.25rem;
+}
+img.px{image-rendering:pixelated;display:block}
+
+.row{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end}
+.cell{display:flex;flex-direction:column;gap:.5rem;align-items:center}
+.cap{font-family:"JetBrains Mono",monospace;font-size:.72rem;color:var(--ink-faint)}
+
+.anim-window{width:32px;height:32px;overflow:hidden}
+.anim-strip{display:flex;width:128px;animation:walk .6s steps(4) infinite}
+@keyframes walk{from{transform:translateX(0)}to{transform:translateX(-128px)}}
+@media (prefers-reduced-motion:reduce){.anim-strip{animation:none}}
+
+.mock{
+  width:360px;height:640px;max-width:100%;
+  border:1px solid var(--line);border-radius:4px;position:relative;overflow:hidden;
+  image-rendering:pixelated;background-repeat:repeat;background-size:16px 16px;
+}
+.mock .ch{position:absolute;image-rendering:pixelated}
+.mock .hud{
+  position:absolute;inset:0 0 auto 0;height:44px;background:rgba(18,15,26,.82);
+  border-bottom:1px solid rgba(201,160,124,.35);
+  font-family:"DotGothic16",monospace;color:#f2d7b3;font-size:13px;
+  display:flex;align-items:center;gap:10px;padding:0 10px;
+}
+.bar{height:8px;width:96px;background:#36304a;border:1px solid #1b1626;position:relative}
+.bar i{position:absolute;inset:0;display:block;background:#7a2f36;width:72%}
+.bar.sp i{background:#4e6f91;width:45%}
+.mock .log{
+  position:absolute;inset:auto 0 0 0;height:96px;background:rgba(18,15,26,.82);
+  border-top:1px solid rgba(201,160,124,.35);
+  font-family:"DotGothic16",monospace;color:#e9e0d1;font-size:12px;line-height:1.6;padding:8px 10px;
+}
+.log .sys{color:#8f7d58}
+.log .bat{color:#c9a07c}
+
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+th,td{text-align:left;padding:.6rem .85rem;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-family:"DotGothic16",monospace;font-weight:400;font-size:.82rem;letter-spacing:.06em;color:var(--ink-soft);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:.5rem}
+.sw{display:flex;align-items:center;gap:.5rem;font-family:"JetBrains Mono",monospace;font-size:.72rem;color:var(--ink-soft)}
+.sw b{width:1.4rem;height:1.4rem;border:1px solid var(--line);flex:none;border-radius:2px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:1.1rem 1.25rem;display:flex;flex-direction:column;gap:.5rem}
+.card.ask{border-left:3px solid var(--accent)}
+ul{margin:0;padding-left:1.15rem;display:flex;flex-direction:column;gap:.35rem}
+li::marker{color:var(--ink-faint)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+.term{font-family:"JetBrains Mono",monospace;font-size:.72rem;line-height:1.7;margin:0;padding:.9rem 1rem;background:var(--sunken);border:1px solid var(--line);border-radius:3px;color:var(--ink-soft);white-space:pre}
+.done{color:var(--grass);font-family:"DotGothic16",monospace;font-size:.8rem}
+</style>
+
+<div class="wrap">
+
+<header class="head">
+  <span class="eyebrow">Project 001 / M0 試作</span>
+  <h1>素体試作とサイズ比較</h1>
+  <p class="lede">判断④（制作方式）と判断③（アセット原寸）のための材料なのだ。ここに出ている絵はすべてコードから生成したもので、画像生成AIは使っていないのだ。</p>
+  <p class="meta">素体 v0.3 / 2026-12-14 更新 / game-dev-lab 参照 3a0802d / Godot 4.8.stable / 22色パレット</p>
+</header>
+
+<hr>
+
+<section>
+  <div class="head">
+    <h2><span class="num">④</span>これがコード生成の出力品質なのだ</h2>
+    <p class="lede">32×32 キャンバス、実身長20px、2.5頭身。パレット22色。1ピクセルずつ位置を指定して出しているので、フレーム間で輪郭・色・アンカーがずれないのだ。</p>
+  </div>
+  <div class="chip">
+    <div class="row" style="justify-content:center">
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABE0lEQVR4nGJiGGAw6oBRB4w6YMAdwEKOpmx34//YxKfuPMtIqlkkawBZbqgihFXu/J13JDuCpCjAZzkIgORwhQ4uQFYUgEBYTh4Kf9WUSWSZQ1YiRLcclxjNHAACmvbFWNl0c8D1g71Y2TR1ACiFg1L69ZMnMR108iRZuYDkbAgCfvkTwSm92vA1mN96XhRMb5qYT/tywDQg+7+kvBqG+POHt8D06Q1TaVcOgAA+y7HJEQIkh8Cn65v/z122lOHi1ScYcpNayxn4NH1pnwZA0YBNnNTgZxiytSHjg/tg+tSFbWAfmxl4kVT+I4MBD4EBdwBZUaDC9QBMn8LBJwUMzRA4eOcPXv6QAgMeBaMOAAQAAP//ZEtXdmrF4KkAAAAASUVORK5CYII=" width="32" height="32" alt="32×32素体 等倍"><span class="cap">1×</span></div>
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABE0lEQVR4nGJiGGAw6oBRB4w6YMAdwEKOpmx34//YxKfuPMtIqlkkawBZbqgihFXu/J13JDuCpCjAZzkIgORwhQ4uQFYUgEBYTh4Kf9WUSWSZQ1YiRLcclxjNHAACmvbFWNl0c8D1g71Y2TR1ACiFg1L69ZMnMR108iRZuYDkbAgCfvkTwSm92vA1mN96XhRMb5qYT/tywDQg+7+kvBqG+POHt8D06Q1TaVcOgAA+y7HJEQIkh8Cn65v/z122lOHi1ScYcpNayxn4NH1pnwZA0YBNnNTgZxiytSHjg/tg+tSFbWAfmxl4kVT+I4MBD4EBdwBZUaDC9QBMn8LBJwUMzRA4eOcPXv6QAgMeBaMOAAQAAP//ZEtXdmrF4KkAAAAASUVORK5CYII=" width="96" height="96" alt="32×32素体 3倍"><span class="cap">3×</span></div>
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABE0lEQVR4nGJiGGAw6oBRB4w6YMAdwEKOpmx34//YxKfuPMtIqlkkawBZbqgihFXu/J13JDuCpCjAZzkIgORwhQ4uQFYUgEBYTh4Kf9WUSWSZQ1YiRLcclxjNHAACmvbFWNl0c8D1g71Y2TR1ACiFg1L69ZMnMR108iRZuYDkbAgCfvkTwSm92vA1mN96XhRMb5qYT/tywDQg+7+kvBqG+POHt8D06Q1TaVcOgAA+y7HJEQIkh8Cn65v/z122lOHi1ScYcpNayxn4NH1pnwZA0YBNnNTgZxiytSHjg/tg+tSFbWAfmxl4kVT+I4MBD4EBdwBZUaDC9QBMn8LBJwUMzRA4eOcPXv6QAgMeBaMOAAQAAP//ZEtXdmrF4KkAAAAASUVORK5CYII=" width="192" height="192" alt="32×32素体 6倍"><span class="cap">6×</span></div>
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABE0lEQVR4nGJiGGAw6oBRB4w6YMAdwEKOpmx34//YxKfuPMtIqlkkawBZbqgihFXu/J13JDuCpCjAZzkIgORwhQ4uQFYUgEBYTh4Kf9WUSWSZQ1YiRLcclxjNHAACmvbFWNl0c8D1g71Y2TR1ACiFg1L69ZMnMR108iRZuYDkbAgCfvkTwSm92vA1mN96XhRMb5qYT/tywDQg+7+kvBqG+POHt8D06Q1TaVcOgAA+y7HJEQIkh8Cn65v/z122lOHi1ScYcpNayxn4NH1pnwZA0YBNnNTgZxiytSHjg/tg+tSFbWAfmxl4kVT+I4MBD4EBdwBZUaDC9QBMn8LBJwUMzRA4eOcPXv6QAgMeBaMOAAQAAP//ZEtXdmrF4KkAAAAASUVORK5CYII=" width="320" height="320" alt="32×32素体 10倍"><span class="cap">10×</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="head">
+    <h2>歩行4フレームなのだ</h2>
+    <p class="lede">Contact と Passing の4相で組み直したのだ。通過フレーム（2枚目・4枚目）で体が1px上がり、脚が1px伸びて接地位置を保つのだ。接地位置は全フレームで y=27 に固定していて、検査で確かめているのだ。腕も振っていて、左脚が前のとき右手が1px下がるのだ。</p>
+  </div>
+  <div class="chip">
+    <div class="row" style="justify-content:center">
+      <div class="cell">
+        <div class="anim-window" style="width:96px;height:96px">
+          <div class="anim-strip" style="width:384px;animation-name:walk3">
+            <img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABKElEQVR4nGJiGGAw6oBRB4w6YMAdwEKOpmx34//YxKfuPMtIqlkkawBZbqgihFXu/J13JDuCpCjAZzkIgORwhQ4uQFYUgEBYTh4Kf9WUSWSZQ1YiRLcclxjNHAACmvbFWNl0c8D1g71Y2TR1ACiFg1L69ZMnMR108iRZuYDkbAgCfvkTwSm92vA1mN96XhRMb5qYT/tywDQg+7+kvBqG+POHt8D06Q1TaVcOgAA+y7HJEQIklwNLMpQY5i5bynDx6hO4mBDMG48vkuwAstIAKBqwie9t92Dg0/SlbRTgA6RazkBOFJgZeP1neHCf4dSFbYwoYmSCAW8PDLgDSI4CFa4HYPoUATGaOQAbOHjnDzWMIQ5Ii6n9B2H62UhjMOCJcNQBgAAAAP//aG5XJS9/5/YAAAAASUVORK5CYII=" width="96" height="96" alt="歩行1">
+            <img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABEElEQVR4nGJiGGAw6oBRB4w6gIUcTdnuxv+xiU/deZaRVLNI1gCy3FBFCKvc+TvvSHYESVGAz3IQAMnhCh1cgKwoAIGwnDwU/qopk8gyh6xEiG45LjGaOQAENO2LsbLp5oDrB3uxsmnqAFAKB6X06ydPYjro5EmycgHJ2RAE/PInglN6teFrML/1vCiY3jQxn/blgGlA9n9JeTUM8ecPb4Hp0xum0q4cAAF8lmOTIwRIDoFP1zf/n7tsKcPFq08w5Ca1ljPwafrSPg2AogGbOKnBzzBka0PGB/fB9KkL28A+NjPwIqn8RwYDHgKjDiArDahwPQDTp3DwSQFDMwQO3vmDlz+kwIBHwagDAAEAAP//3WVXdllJhhMAAAAASUVORK5CYII=" width="96" height="96" alt="歩行2">
+            <img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABG0lEQVR4nGJiGGAw6oBRB4w6YMAdwEKOpmx34//YxKfuPMtIqlkkawBZbqgihFXu/J13JDuCpCjAZzkIgORwhQ4uQFYUgEBYTh4Kf9WUSWSZQ1YiRLcclxjNHAACmvbFWNl0c8D1g71Y2TR1ACiFg1L69ZMnMR108iRZuYDkbAgCfvkTwSm92vA1mN96XhRMb5qYT/tywDQg+7+kvBqG+POHt8D06Q1TaVcOgAA+y7HJEQIklwNCj1djikG9MSnDg4FvImnmkRwFn65v/u9cuQOrHKnBz0BOFPBp+pKVcKkKzAy8/oMwITFiwIC3BwbcAWTVhipcD8D0KQJiNHPAwTt/yNFGWyAtpvYfhAfaHSSDAU+Eow4ABAAA//8DhVWcHS7uVAAAAABJRU5ErkJggg==" width="96" height="96" alt="歩行3">
+            <img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABEElEQVR4nGJiGGAw6oBRB4w6gIUcTdnuxv+xiU/deZaRVLNI1gCy3FBFCKvc+TvvSHYESVGAz3IQAMnhCh1cgKwoAIGwnDwU/qopk8gyh6xEiG45LjGaOQAENO2LsbLp5oDrB3uxsmnqAFAKB6X06ydPYjro5EmycgHJ2RAE/PInglN6teFrML/1vCiY3jQxn/blgGlA9n9JeTUM8ecPb4Hp0xum0q4cAAF8lmOTIwRIDoFP1zf/n7tsKcPFq08w5Ca1ljPwafrSPg2AogGbOKnBzzBka0PGB/fB9KkL28A+NjPwIqn8RwYDHgKjDiArDahwPQDTp3DwSQFDMwQO3vmDlz+kwIBHwagDAAEAAP//3WVXdllJhhMAAAAASUVORK5CYII=" width="96" height="96" alt="歩行4">
+          </div>
+        </div>
+        <span class="cap">再生 3× / 8fps</span>
+      </div>
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABKElEQVR4nGJiGGAw6oBRB4w6YMAdwEKOpmx34//YxKfuPMtIqlkkawBZbqgihFXu/J13JDuCpCjAZzkIgORwhQ4uQFYUgEBYTh4Kf9WUSWSZQ1YiRLcclxjNHAACmvbFWNl0c8D1g71Y2TR1ACiFg1L69ZMnMR108iRZuYDkbAgCfvkTwSm92vA1mN96XhRMb5qYT/tywDQg+7+kvBqG+POHt8D06Q1TaVcOgAA+y7HJEQIklwNLMpQY5i5bynDx6hO4mBDMG48vkuwAstIAKBqwie9t92Dg0/SlbRTgA6RazkBOFJgZeP1neHCf4dSFbYwoYmSCAW8PDLgDSI4CFa4HYPoUATGaOQAbOHjnDzWMIQ5Ii6n9B2H62UhjMOCJcNQBgAAAAP//aG5XJS9/5/YAAAAASUVORK5CYII=" width="128" height="128" alt="歩行1"><span class="cap">frame 0</span></div>
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABEElEQVR4nGJiGGAw6oBRB4w6gIUcTdnuxv+xiU/deZaRVLNI1gCy3FBFCKvc+TvvSHYESVGAz3IQAMnhCh1cgKwoAIGwnDwU/qopk8gyh6xEiG45LjGaOQAENO2LsbLp5oDrB3uxsmnqAFAKB6X06ydPYjro5EmycgHJ2RAE/PInglN6teFrML/1vCiY3jQxn/blgGlA9n9JeTUM8ecPb4Hp0xum0q4cAAF8lmOTIwRIDoFP1zf/n7tsKcPFq08w5Ca1ljPwafrSPg2AogGbOKnBzzBka0PGB/fB9KkL28A+NjPwIqn8RwYDHgKjDiArDahwPQDTp3DwSQFDMwQO3vmDlz+kwIBHwagDAAEAAP//3WVXdllJhhMAAAAASUVORK5CYII=" width="128" height="128" alt="歩行2"><span class="cap">frame 1</span></div>
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABG0lEQVR4nGJiGGAw6oBRB4w6YMAdwEKOpmx34//YxKfuPMtIqlkkawBZbqgihFXu/J13JDuCpCjAZzkIgORwhQ4uQFYUgEBYTh4Kf9WUSWSZQ1YiRLcclxjNHAACmvbFWNl0c8D1g71Y2TR1ACiFg1L69ZMnMR108iRZuYDkbAgCfvkTwSm92vA1mN96XhRMb5qYT/tywDQg+7+kvBqG+POHt8D06Q1TaVcOgAA+y7HJEQIklwNCj1djikG9MSnDg4FvImnmkRwFn65v/u9cuQOrHKnBz0BOFPBp+pKVcKkKzAy8/oMwITFiwIC3BwbcAWTVhipcD8D0KQJiNHPAwTt/yNFGWyAtpvYfhAfaHSSDAU+Eow4ABAAA//8DhVWcHS7uVAAAAABJRU5ErkJggg==" width="128" height="128" alt="歩行3"><span class="cap">frame 2</span></div>
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABEElEQVR4nGJiGGAw6oBRB4w6gIUcTdnuxv+xiU/deZaRVLNI1gCy3FBFCKvc+TvvSHYESVGAz3IQAMnhCh1cgKwoAIGwnDwU/qopk8gyh6xEiG45LjGaOQAENO2LsbLp5oDrB3uxsmnqAFAKB6X06ydPYjro5EmycgHJ2RAE/PInglN6teFrML/1vCiY3jQxn/blgGlA9n9JeTUM8ecPb4Hp0xum0q4cAAF8lmOTIwRIDoFP1zf/n7tsKcPFq08w5Ca1ljPwafrSPg2AogGbOKnBzzBka0PGB/fB9KkL28A+NjPwIqn8RwYDHgKjDiArDahwPQDTp3DwSQFDMwQO3vmDlz+kwIBHwagDAAEAAP//3WVXdllJhhMAAAAASUVORK5CYII=" width="128" height="128" alt="歩行4"><span class="cap">frame 3</span></div>
+    </div>
+  </div>
+  <style>@keyframes walk3{from{transform:translateX(0)}to{transform:translateX(-384px)}}</style>
+</section>
+
+<hr>
+
+<section>
+  <div class="head">
+    <h2><span class="num">③</span>32×32 と 48×48 を並べたのだ</h2>
+    <p class="lede">同じ設計を2つの原寸で描いたものなのだ。48×48 は頭12px・胴10px・脚10pxで、顔と装備に使えるピクセルが約2.25倍あるのだ。</p>
+  </div>
+  <div class="chip">
+    <div class="row" style="justify-content:center">
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABE0lEQVR4nGJiGGAw6oBRB4w6YMAdwEKOpmx34//YxKfuPMtIqlkkawBZbqgihFXu/J13JDuCpCjAZzkIgORwhQ4uQFYUgEBYTh4Kf9WUSWSZQ1YiRLcclxjNHAACmvbFWNl0c8D1g71Y2TR1ACiFg1L69ZMnMR108iRZuYDkbAgCfvkTwSm92vA1mN96XhRMb5qYT/tywDQg+7+kvBqG+POHt8D06Q1TaVcOgAA+y7HJEQIkh8Cn65v/z122lOHi1ScYcpNayxn4NH1pnwZA0YBNnNTgZxiytSHjg/tg+tSFbWAfmxl4kVT+I4MBD4EBdwBZUaDC9QBMn8LBJwUMzRA4eOcPXv6QAgMeBaMOAAQAAP//ZEtXdmrF4KkAAAAASUVORK5CYII=" width="192" height="192" alt="32×32素体"><span class="cap">32×32 / 実身長20px / 6×</span></div>
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABgUlEQVR4nGJiGOJg1AMDDUY9MNBg1AMDDUY9MNBgyHuAhdoGZrsb/8cnP3XnWUZq2kc1w5AdbqgihFXN+Tvv4GxqeYQqhsAcj8vh6ADmEWp4gmp5gFjHk6qWEKB6HgCBsJw8rOKrpkyiul1UL4VwOZ6QHLlgyBejVPUALIQ17YvBGAaQ+dSOhSEfA1QrRmElC6EQhmVkUFE6aIpRkENgZTu+kobajmegZhKCeULX1Jzh+smTGPIgMZAcNR3PQM2mBDLwy58IrpmrDV+D+a3nRcH0pon5VLeP6gbCHI8Mnj+8BaYl5dWo7gmqlkLYHM8AdTgD1CO41JALhnwxOuQ9QNX0+On65v9zly3FEL949QmcPam1nIFP03fwlkKmAdl40/jpDVMHbyYeCDDqgYEGVO+RMT64D2efurANnN7NDLyoWvYjgyEfA6MeGGgw6oGBBlQvhVS4HsDZp/CIUQsM+RgY8h6gehI6eOcPUWKjAAqGfBIa9cBAg1EPDDQABAAA//+A2ncQg/txCAAAAABJRU5ErkJggg==" width="288" height="288" alt="48×48素体"><span class="cap">48×48 / 実身長32px / 6×</span></div>
+    </div>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>項目</th><th>32×32 案</th><th>48×48 案</th></tr></thead>
+      <tbody>
+        <tr><td>実身長</td><td class="n">20 px</td><td class="n">32 px</td></tr>
+        <tr><td>頭 / 胴 / 脚</td><td class="n">8 / 6 / 6 px</td><td class="n">12 / 10 / 10 px</td></tr>
+        <tr><td>目</td><td class="n">1×1 px ×2</td><td class="n">2×2 px ×2</td></tr>
+        <tr><td>キャンバス面積</td><td class="n">1024 px</td><td class="n">2304 px（2.25倍）</td></tr>
+        <tr><td>年内の必要枚数</td><td class="n">約 92 枚</td><td class="n">約 92 枚（1枚の手数が増える）</td></tr>
+        <tr><td>装備の描き分け</td><td>胴6px。色面の差で見せる</td><td>胴10px。形で見せられる</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="head">
+    <h2>端末画面での見え方なのだ</h2>
+    <p class="lede">内部解像度 360×640、1080px幅の端末で3倍表示した場合の比率なのだ。下の枠がそのまま画面1枚ぶんなのだ。HUDとログは <code>UI_UX_SPEC.md</code> の「上部HP/SP・下部ログ」をそのまま置いたものなのだ。</p>
+  </div>
+  <div class="grid2">
+    <div class="cell" style="align-items:flex-start">
+      <div class="mock" style="background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAf0lEQVR4nGKJqfJiIAUwQajXzz7gVwdXANUgKiWALH3v6ks0DXAFTFiNUdIWJ+AkrPZgtY2JoAfQbGPCZTAug5jwmI1p0OtnH5iwOhSPEUxYHYrHV9idhNVXEFPwxTSaOyGmYI9prO7E7iSCiQpdA5pVmPqZ8IcpplMBAQAA//+XFjDfyj4WugAAAABJRU5ErkJggg==)">
+        <div class="hud"><span>Lv.3</span><span class="bar"><i></i></span><span class="bar sp"><i></i></span></div>
+        <img class="px ch" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAn0lEQVR4nGKJqfJiIAWwYArdu/oSzlbSFieg4d7Vl7yC7MhcND1MmKpFpQQgiIGBgVeQHdlCFA1w1XARiDY0PUxE+JMBiw2YxiPbg2wJuTZAwOtnHzBVoAlCNShpi39+/xNTGsL9/P4nPHAR8aCkLQ7xCZoeZNXoToLYA7EKohRNNRZPQ6Th2jCTBpZQgivCVI098eFSitMG/AAQAAD//244Sw+Ol8rmAAAAAElFTkSuQmCC" style="left:64px;top:208px;width:48px;height:48px" alt="茂み">
+        <img class="px ch" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAn0lEQVR4nGKJqfJiIAWwYArdu/oSzlbSFieg4d7Vl7yC7MhcND1MmKpFpQQgiIGBgVeQHdlCFA1w1XARiDY0PUxE+JMBiw2YxiPbg2wJuTZAwOtnHzBVoAlCNShpi39+/xNTGsL9/P4nPHAR8aCkLQ7xCZoeZNXoToLYA7EKohRNNRZPQ6Th2jCTBpZQgivCVI098eFSitMG/AAQAAD//244Sw+Ol8rmAAAAAElFTkSuQmCC" style="left:256px;top:304px;width:48px;height:48px" alt="茂み">
+        <img class="px ch" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABE0lEQVR4nGJiGGAw6oBRB4w6YMAdwEKOpmx34//YxKfuPMtIqlkkawBZbqgihFXu/J13JDuCpCjAZzkIgORwhQ4uQFYUgEBYTh4Kf9WUSWSZQ1YiRLcclxjNHAACmvbFWNl0c8D1g71Y2TR1ACiFg1L69ZMnMR108iRZuYDkbAgCfvkTwSm92vA1mN96XhRMb5qYT/tywDQg+7+kvBqG+POHt8D06Q1TaVcOgAA+y7HJEQIkh8Cn65v/z122lOHi1ScYcpNayxn4NH1pnwZA0YBNnNTgZxiytSHjg/tg+tSFbWAfmxl4kVT+I4MBD4EBdwBZUaDC9QBMn8LBJwUMzRA4eOcPXv6QAgMeBaMOAAQAAP//ZEtXdmrF4KkAAAAASUVORK5CYII=" style="left:156px;top:272px;width:96px;height:96px" alt="32px素体">
+        <div class="log"><div class="sys">システム：フィールドに出たのだ。</div><div class="bat">スライムに 12 のダメージ。</div><div>スライムを倒した。</div></div>
+      </div>
+      <span class="cap">32×32 素体（画面幅の 8.9%）</span>
+    </div>
+    <div class="cell" style="align-items:flex-start">
+      <div class="mock" style="background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAf0lEQVR4nGKJqfJiIAUwQajXzz7gVwdXANUgKiWALH3v6ks0DXAFTFiNUdIWJ+AkrPZgtY2JoAfQbGPCZTAug5jwmI1p0OtnH5iwOhSPEUxYHYrHV9idhNVXEFPwxTSaOyGmYI9prO7E7iSCiQpdA5pVmPqZ8IcpplMBAQAA//+XFjDfyj4WugAAAABJRU5ErkJggg==)">
+        <div class="hud"><span>Lv.3</span><span class="bar"><i></i></span><span class="bar sp"><i></i></span></div>
+        <img class="px ch" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAn0lEQVR4nGKJqfJiIAWwYArdu/oSzlbSFieg4d7Vl7yC7MhcND1MmKpFpQQgiIGBgVeQHdlCFA1w1XARiDY0PUxE+JMBiw2YxiPbg2wJuTZAwOtnHzBVoAlCNShpi39+/xNTGsL9/P4nPHAR8aCkLQ7xCZoeZNXoToLYA7EKohRNNRZPQ6Th2jCTBpZQgivCVI098eFSitMG/AAQAAD//244Sw+Ol8rmAAAAAElFTkSuQmCC" style="left:64px;top:208px;width:48px;height:48px" alt="茂み">
+        <img class="px ch" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAn0lEQVR4nGKJqfJiIAWwYArdu/oSzlbSFieg4d7Vl7yC7MhcND1MmKpFpQQgiIGBgVeQHdlCFA1w1XARiDY0PUxE+JMBiw2YxiPbg2wJuTZAwOtnHzBVoAlCNShpi39+/xNTGsL9/P4nPHAR8aCkLQ7xCZoeZNXoToLYA7EKohRNNRZPQ6Th2jCTBpZQgivCVI098eFSitMG/AAQAAD//244Sw+Ol8rmAAAAAElFTkSuQmCC" style="left:256px;top:304px;width:48px;height:48px" alt="茂み">
+        <img class="px ch" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABgUlEQVR4nGJiGOJg1AMDDUY9MNBg1AMDDUY9MNBgyHuAhdoGZrsb/8cnP3XnWUZq2kc1w5AdbqgihFXN+Tvv4GxqeYQqhsAcj8vh6ADmEWp4gmp5gFjHk6qWEKB6HgCBsJw8rOKrpkyiul1UL4VwOZ6QHLlgyBejVPUALIQ17YvBGAaQ+dSOhSEfA1QrRmElC6EQhmVkUFE6aIpRkENgZTu+kobajmegZhKCeULX1Jzh+smTGPIgMZAcNR3PQM2mBDLwy58IrpmrDV+D+a3nRcH0pon5VLeP6gbCHI8Mnj+8BaYl5dWo7gmqlkLYHM8AdTgD1CO41JALhnwxOuQ9QNX0+On65v9zly3FEL949QmcPam1nIFP03fwlkKmAdl40/jpDVMHbyYeCDDqgYEGVO+RMT64D2efurANnN7NDLyoWvYjgyEfA6MeGGgw6oGBBlQvhVS4HsDZp/CIUQsM+RgY8h6gehI6eOcPUWKjAAqGfBIa9cBAg1EPDDQABAAA//+A2ncQg/txCAAAAABJRU5ErkJggg==" style="left:108px;top:224px;width:144px;height:144px" alt="48px素体">
+        <div class="log"><div class="sys">システム：フィールドに出たのだ。</div><div class="bat">スライムに 12 のダメージ。</div><div>スライムを倒した。</div></div>
+      </div>
+      <span class="cap">48×48 素体（画面幅の 13.3%）</span>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<section>
+  <div class="head">
+    <h2>タイル4種なのだ</h2>
+    <p class="lede">16×16。草・道・境界・茂み。これらは <code>assets-src/pixeldata/</code> のテキストが正本で、手修正はしない取り決めなのだ。</p>
+  </div>
+  <div class="chip">
+    <div class="row" style="justify-content:center">
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAf0lEQVR4nGKJqfJiIAUwQajXzz7gVwdXANUgKiWALH3v6ks0DXAFTFiNUdIWJ+AkrPZgtY2JoAfQbGPCZTAug5jwmI1p0OtnH5iwOhSPEUxYHYrHV9idhNVXEFPwxTSaOyGmYI9prO7E7iSCiQpdA5pVmPqZ8IcpplMBAQAA//+XFjDfyj4WugAAAABJRU5ErkJggg==" width="96" height="96" alt="草"><span class="cap">grass</span></div>
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAeElEQVR4nIySyw2AMAxDK4sRuMFULMMOzNneOgQSh5KPEyXHOn611W7PfbVv+pjnsTc2UsI6ldt9TGmQErxsNgwFXvZ+SUEkRGZEvCgbinlUhxxpJORg0iEHkw5FsDIUH+43JLK/EJUY9i9FMSiClF57NOobAAD//89jN8F3XP7/AAAAAElFTkSuQmCC" width="96" height="96" alt="道"><span class="cap">path</span></div>
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAvElEQVR4nGKJqfJiIAUwQajXzz7gVwdXANUgKiWALH3v6ks0DXAF2G1Q0hbH56TXzz6ISgncu/oSWRsyG9lCRvcEKwYGhs/vf/IKskOEkNlwABdkUv/DwsDAYMLLzcDAgMmGk7yC7BA2i4y0iAzEkKdv4Gw08snTN87iEhA2E9xSGWkROPvJ0zfI7kGWYsKURlOBZgoTpjSmfmRTmHBJ4NLMhMs8XG5jItI9KH7AbySaFBN+gzHFAQEAAP//tYtQfVCFsTsAAAAASUVORK5CYII=" width="96" height="96" alt="境界"><span class="cap">edge</span></div>
+      <div class="cell"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAn0lEQVR4nGKJqfJiIAWwYArdu/oSzlbSFieg4d7Vl7yC7MhcND1MmKpFpQQgiIGBgVeQHdlCFA1w1XARiDY0PUxE+JMBiw2YxiPbg2wJuTZAwOtnHzBVoAlCNShpi39+/xNTGsL9/P4nPHAR8aCkLQ7xCZoeZNXoToLYA7EKohRNNRZPQ6Th2jCTBpZQgivCVI098eFSitMG/AAQAAD//244Sw+Ol8rmAAAAAElFTkSuQmCC" width="96" height="96" alt="茂み"><span class="cap">bush</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="head">
+    <h2>共通パレット 22色なのだ</h2>
+    <p class="lede">純黒と純白を使わず彩度を抑えているのだ。輪郭は <code>#1b1626</code>、最も明るい色は <code>#fdf6e0</code> なのだ。</p>
+  </div>
+  <div class="pal">
+    <div class="sw"><b style="background:#1b1626"></b>1b1626 輪郭</div>
+    <div class="sw"><b style="background:#36304a"></b>36304a 深影</div>
+    <div class="sw"><b style="background:#f2d7b3"></b>f2d7b3 肌</div>
+    <div class="sw"><b style="background:#c9a07c"></b>c9a07c 肌影</div>
+    <div class="sw"><b style="background:#6b4733"></b>6b4733 髪暗</div>
+    <div class="sw"><b style="background:#9c6b45"></b>9c6b45 髪明</div>
+    <div class="sw"><b style="background:#4e6f91"></b>4e6f91 衣明</div>
+    <div class="sw"><b style="background:#35506b"></b>35506b 衣影</div>
+    <div class="sw"><b style="background:#8f7d58"></b>8f7d58 革明</div>
+    <div class="sw"><b style="background:#60523c"></b>60523c 革影</div>
+    <div class="sw"><b style="background:#c4c6d2"></b>c4c6d2 金属明</div>
+    <div class="sw"><b style="background:#848795"></b>848795 金属影</div>
+    <div class="sw"><b style="background:#5a3a2a"></b>5a3a2a 靴</div>
+    <div class="sw"><b style="background:#fdf6e0"></b>fdf6e0 highlight</div>
+    <div class="sw"><b style="background:#7a2f36"></b>7a2f36 赤</div>
+    <div class="sw"><b style="background:#3f5a3f"></b>3f5a3f 葉暗</div>
+    <div class="sw"><b style="background:#5c7a4a"></b>5c7a4a 草明</div>
+    <div class="sw"><b style="background:#47603a"></b>47603a 草中</div>
+    <div class="sw"><b style="background:#8a7752"></b>8a7752 道明</div>
+    <div class="sw"><b style="background:#6e5c3e"></b>6e5c3e 道中</div>
+    <div class="sw"><b style="background:#3a4f33"></b>3a4f33 葉影</div>
+    <div class="sw"><b style="background:#7d7f86"></b>7d7f86 岩</div>
+  </div>
+</section>
+
+<hr>
+
+<section>
+  <div class="head">
+    <h2>M0 でここまで終わったのだ</h2>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>項目</th><th>状態</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>Godot</td><td class="done">完了</td><td class="n">4.8.stable / SHA512検証済 / ~/.local/bin/godot</td></tr>
+        <tr><td>エクスポートテンプレート</td><td class="done">完了</td><td class="n">4.8.stable 2.0GB / android_debug.apk 確認</td></tr>
+        <tr><td>JDK</td><td class="done">完了</td><td class="n">asdf temurin-17.0.21+9</td></tr>
+        <tr><td>Android SDK</td><td>未着手</td><td>cmdline-tools / platform-tools / build-tools 36.1.0 / android-36</td></tr>
+        <tr><td>ディレクトリ構成</td><td class="done">完了</td><td class="n">game / assets-src / tools / docs</td></tr>
+        <tr><td>asset-pipeline</td><td class="done">完了</td><td class="n">Go / gen・preview / 幅と色の検査つき</td></tr>
+        <tr><td>素体・タイル試作</td><td class="done">完了</td><td>このページの内容</td></tr>
+        <tr><td>縦画面の実機起動</td><td>未着手</td><td>実機のUSBデバッグ接続待ち</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Godot 4.8 で分かったことなのだ</h3>
+    <p>4.8 から、エディタの Project メニューに <strong>Setup Android Build</strong> が入って、Android SDK と Java SDK を自動で入れられるようになったのだ。ただしこれは画面操作が要るので、このマシン（SSH接続のターミナル）からは使えないのだ。ボクは手動側の手順で入れるのだ。</p>
+  </div>
+<hr>
+
+<section>
+  <div class="head">
+    <h2>NB3 の研究メモから採用した5件なのだ</h2>
+    <p class="lede">lab に追加された <code>NB3_PIXEL_CHARACTER_CRAFT.md</code>（参照 <code>3a0802d</code>）のうち、コード生成にそのまま持ち込める技術を入れたのだ。Skill 本体は未採用で、条件付きの参考技術として残しているのだ。</p>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>採用</th><th>内容</th><th>効果</th></tr></thead>
+      <tbody>
+        <tr><td>歩行の4相</td><td>Contact / Passing で組み、通過フレームで体を1px上げる</td><td>上の歩行アニメ。v0.2 の滑り感を解消</td></tr>
+        <tr><td>接地位置の固定</td><td>全フレームで足元を同じ y に置く</td><td><code>check</code> が1pxのずれで失敗にする</td></tr>
+        <tr><td>解像度ごとの顔の規則</td><td>32/48px は目のみ、口を描かない</td><td>低解像度で顔が崩れない</td></tr>
+        <tr><td>3方向＋反転</td><td><code>mirror east west</code> で西向きを自動生成</td><td>キャラ素材の枚数が約25%減る</td></tr>
+        <tr><td>Pilot Gate</td><td>1方向を承認してから残りを作る</td><td>92枚描いてから原寸をやり直す事態を防ぐ</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>品質検査を数値で出せるようにしたのだ</h3>
+    <p>NB3 の品質指標（頭の水平揺れ・Pixel Boiling）をコード生成向けに置き換えたのだ。コード生成では構造上どれも 0 になるはずなので、0 でなければ定義の間違いなのだ。</p>
+    <div class="scroll"><pre class="term">$ apipe check -palette palette.txt base_32.sprite
+
+base32 (5 frames)
+  state/dir           frame    footY     headX    diff%
+  idle/down               0       27     15.50     0.00
+  walk/down               0       27     15.50     0.00
+  walk/down               1       27     15.50     8.69
+  walk/down               2       27     15.50     8.69
+  walk/down               3       27     15.50     8.69
+  OK 接地・頭部位置・フレーム差に問題なし</pre></div>
+  </div>
+  <div class="card">
+    <h3>NB3 を試す条件なのだ</h3>
+    <p>lab が「実装を止めてまで導入しない。素材制作がボトルネックになったときに Claude Code が参照し、小規模比較後に採否を提案する」と書いているので、それに従うのだ。発動条件はこの2つを提案するのだ。</p>
+    <ul>
+      <li>判断④で「品質が足りない」となり、かつ手描きに割ける時間が確保できないとき</li>
+      <li>素材制作の実測時間が見積もり（12時間）の2倍を超えたとき</li>
+    </ul>
+    <p><strong>PoC をやっても装備レイヤーの分離は解決しないのだ。</strong>研究メモ自身が「生成した全身絵を自動分離できるとは仮定しない」と書いているのだ。装備で外見が変わることは年内の受入条件なので、NB3 を採ってもレイヤー分離は別の手段が要るのだ。</p>
+  </div>
+</section>
+
+</section>
+
+<section>
+  <div class="head">
+    <h2>判断してほしいことなのだ</h2>
+  </div>
+  <div class="card ask">
+    <h3>④ 制作方式</h3>
+    <ul>
+      <li><strong>この品質で進める</strong> → 編集ツールは修正用だけなので無料のもので足りるのだ。$20 は使わないのだ。</li>
+      <li><strong>足りない</strong> → Aseprite を買って、人型は motty が描くのだ。タイル・UI・エフェクト・SEはボクのコード生成のままにするのだ。</li>
+    </ul>
+  </div>
+  <div class="card ask">
+    <h3>③ アセット原寸</h3>
+    <p>上の端末モックで、32×32 と 48×48 のどちらを採るか決めてほしいのだ。これを決めると以降は変更しないのだ。実機の画面で見たいなら、M0 の縦画面起動のときに両方を並べて出すのだ。</p>
+  </div>
+  <div class="card">
+    <h3>v0.2 から直したところ</h3>
+      <ul>
+        <li>歩行に上下動が無く、変化が2pxしかなかったのを、4相の歩行周期に組み直したのだ。</li>
+        <li>肩から腕への段差が無く胴が箱に見えたのを、肩の1px落としで直したのだ。</li>
+        <li>ベルトの明るい色が目を引きすぎていたのを、1段暗くして明色を1pxだけ残したのだ。</li>
+        <li>残っているのは装備の見分けやすさなのだ。武器と兜を1種ずつ足してから比べる必要があるのだ。</li>
+      </ul>
+  </div>
+</section>
+
+</div>
