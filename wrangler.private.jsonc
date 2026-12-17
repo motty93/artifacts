@@ -12,12 +12,33 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "artifacts-private",
   "compatibility_date": "2026-12-15",
+  "main": "src/worker.ts",
+  // 状態の保存先。表の形は schema.sql。クエリは必ず主キーの先頭で絞る（src/state.ts）
+  "d1_databases": [
+    { "binding": "DB", "database_name": "artifacts-private", "database_id": "54362e0c-7f1a-4daf-8123-4a5152ca3984" }
+  ],
+  // 呼びすぎを止める。数えるのは Cloudflare のロケーションごとなので、全体の歯止めは
+  // ゾーンの Rate limiting rules と組み合わせる（README の「呼びすぎを止める」）
+  "ratelimits": [
+    { "name": "READ_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "WRITE_LIMITER", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
+  ],
+  "vars": {
+    "REQUIRE_ACCESS": "true",
+    "ALLOW_WRITE": "true",
+    "ACCESS_TEAM_DOMAIN": "rdwbocungelt5.cloudflareaccess.com",
+    "ACCESS_AUD": "9b295fc89d776122138c765139a50476375294c30b80ab68dbc596acf861fa6b"
+  },
+
   "routes": [{ "pattern": "artifacts-private.motty93.com", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,
   "assets": {
     "directory": "./sites/private/",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // 静的ファイルも Worker を先に通し、Access の印を毎回確かめる
+    "run_worker_first": true
   },
   "observability": { "enabled": true }
 }

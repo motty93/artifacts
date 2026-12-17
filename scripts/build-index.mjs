@@ -5,7 +5,7 @@
 //   node scripts/build-index.mjs sites/public 公開の資料
 //
 // メタデータが欠けている資料は警告に出す（README の「メタデータ」を満たしていない資料）。
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { access, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const [dir, siteTitle = "Artifacts"] = process.argv.slice(2);
@@ -26,6 +26,28 @@ const pick = (head, re) => {
 const esc = (s) =>
   String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+// そのまま開ける 1 枚になっているかを見る。Artifact 用に書いた断片をそのまま置くと、
+// doctype と charset が無くて文字化けし、スタイルも崩れる（2026-12-16 に実際に起きた）
+async function checkPage(base, href, html) {
+  if (!/<!doctype/i.test(html)) warnings.push(`${href}: <!doctype html> が無い（スタイルが崩れる）`);
+  if (!/<meta\s+charset/i.test(html)) warnings.push(`${href}: <meta charset="utf-8"> が無い（文字化けする）`);
+
+  // サイトの中に無い絶対パスを参照していないか（別のサイトから保存した HTML によくある）
+  const refs = new Set();
+  for (const m of html.matchAll(/(?:href|src)=["'](\/[^"'#?]+)/g)) refs.add(m[1]);
+  const missing = [];
+  for (const ref of refs) {
+    try {
+      await access(join(base, ref.slice(1)));
+    } catch {
+      missing.push(ref);
+    }
+  }
+  if (missing.length) {
+    warnings.push(`${href}: このサイトに無いファイルを ${missing.length} 件参照している（例: ${missing[0]}）`);
+  }
+}
+
 async function collect(base) {
   const items = [];
   const entries = await readdir(base, { withFileTypes: true });
@@ -37,7 +59,8 @@ async function collect(base) {
       const head = (await readFile(path, "utf8")).slice(0, HEAD_BYTES);
       const item = {
         topic: topic.name,
-        href: `${topic.name}/${file.name}`,
+        // 拡張子なしで貼る。.html 付きの URL は 307 で拡張子なしへ飛ばされるため、1 往復ぶん無駄になる
+        href: `${topic.name}/${file.name.replace(/\.html$/, "")}`,
         title: pick(head, /<title>([\s\S]*?)<\/title>/i),
         description: pick(head, /<meta\s+name=["']description["'][^>]*content=["']([\s\S]*?)["']/i),
         date: pick(head, /<meta\s+name=["']date["'][^>]*content=["']([^"']*)["']/i),
@@ -46,6 +69,7 @@ async function collect(base) {
       for (const key of ["title", "description", "date"]) {
         if (!item[key]) warnings.push(`${item.href}: ${key} が無い`);
       }
+      await checkPage(base, item.href, await readFile(path, "utf8"));
       item.title ||= file.name;
       items.push(item);
     }

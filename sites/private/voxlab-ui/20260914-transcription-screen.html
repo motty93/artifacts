@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>文字起こし画面の改善案</title>
 <meta name="description" content="VoxLab の文字起こし画面の改善案">
 <meta name="date" content="2026-09-14">
@@ -782,7 +787,9 @@ body { font-family: 'Hiragino Sans', 'Yu Gothic', Arial, sans-serif; color: #d8d
   .doc *, .mock * { transition: none !important; animation: none !important; }
 }
 </style>
-
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style>
+</head>
+<body>
 <div class="doc">
   <header class="doc-header">
     <div class="doc-eyebrow">VoxLab &middot; 文字起こしタブ</div>
@@ -1002,3 +1009,5 @@ body { font-family: 'Hiragino Sans', 'Yu Gothic', Arial, sans-serif; color: #d8d
   applyOs();
 })();
 </script>
+</body>
+</html>

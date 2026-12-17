@@ -34,16 +34,42 @@ Worker を 2 つに分けているのは、Cloudflare Access が Worker 単位�
 | `<meta name="keywords">` | 任意 | 分類タグ、カンマ区切り |
 | `<meta name="artifact-url">` | 任意 | claude.ai でも公開している場合の URL |
 
+## 状態を持つページ
+
+ラジオボタンやテキストエリアの値を残したいページは、Worker の API（`/api/state/...`）に保存する。表の形は `schema.sql`、処理は `src/state.ts`。
+
+| 呼び方 | すること | 公開サイト | 非公開サイト |
+|---|---|---|---|
+| `GET /api/state/<ページ>` | 自分が入れた値を全部読む | できる | できる |
+| `GET /api/state/<ページ>?all=1` | 全員ぶんを読む（500 件まで） | できる | できる |
+| `PUT /api/state/<ページ>/<項目>` | 値を入れる（本文が値。8KB まで） | **できない** | できる |
+| `DELETE /api/state/<ページ>/<項目>` | 値を消す | **できない** | できる |
+
+- 行の持ち主（subject）は、非公開サイトは Cloudflare Access でログインした人のメール、公開サイトは `anon`
+- 公開サイトを読み取り専用にしているのは、素通しのまま書き込みを開けると荒らしとスパムが入るため。開けるときは Turnstile とレート制限を先に入れる
+- ページ名と項目名に使えるのは英数字と `. _ -` の 64 文字まで
+
+## 呼びすぎと請求を止める
+
+D1 は「返した行」ではなく「読んだ行」で課金される。索引の効かない絞り込みを 1 つ足すだけで、1 回のクエリが全件走査になって請求が膨らむ。歯止めは 4 段構えにしてある。
+
+1. **クエリの形**: 絞り込みは必ず主キーの先頭（`page`、`page + subject`）から。全件走査になる条件を足さない
+2. **件数の上限**: 自分のぶん 200 件、全員ぶん 500 件、値 1 つ 8KB、名前 64 文字
+3. **1 リクエスト 1 クエリ**: 1 回の呼び出しで D1 を 2 回以上叩かない
+4. **レート制限**: 読み取り 60 回/分、書き込み 20 回/分（`wrangler.jsonc` の `ratelimits`）。数えるのは Cloudflare のロケーションごとなので、これだけでは全体の上限にならない
+
+4 を補うため、ゾーン側にも Rate limiting rule を 1 本置く（下の設定手順）。読んだ行が 100 件を超えたときは Worker のログに警告が出るので、Workers のログで索引の効きを確かめられる。
+
 ## 配る
 
 **main に push すると、Cloudflare（Workers Builds）が索引を作り直してデプロイする。** 手元に wrangler も node_modules も要らない。
 
 | Worker | 配るもの | Build command | Deploy command | Build watch paths |
 |---|---|---|---|---|
-| `artifacts` | `sites/public/` | `npm run index` | `npx wrangler deploy` | `sites/public/*` |
-| `artifacts-private` | `sites/private/` | `npm run index` | `npx wrangler deploy --config wrangler.private.jsonc` | `sites/private/*` |
+| `artifacts` | `sites/public/` | `npm run index` | `npx wrangler deploy` | `sites/public/*` `src/*` `scripts/*` `wrangler.jsonc` `package.json` |
+| `artifacts-private` | `sites/private/` | `npm run index` | `npx wrangler deploy --config wrangler.private.jsonc` | `sites/private/*` `src/*` `scripts/*` `wrangler.private.jsonc` `package.json` |
 
-同じリポジトリに Worker を 2 つつなぐ。watch paths を分けてあるので、公開側だけ直したときに非公開側はビルドされない。
+同じリポジトリに Worker を 2 つつなぐ。資料の置き場だけ分けてあるので、公開側の資料を足しても非公開側はビルドされない。Worker のコード（`src/`）は共有なので、両方の watch paths に入れる。
 
 各サイトの `index.html` は生成物で、git には入れない（`.gitignore`）。Build command を設定し忘れると、索引だけ無いサイトになる。
 
@@ -51,8 +77,10 @@ Worker を 2 つに分けているのは、Cloudflare Access が Worker 単位�
 
 ```bash
 npm install              # 最初の 1 回だけ
+npm run db:local         # 手元の D1 に表を作る（最初の 1 回。本番には触らない）
+npm run typecheck        # 型を確かめる
 npm run dev              # http://localhost:8787 で公開サイトを見る
-npm run dev:private      # 非公開サイトを見る（Access の確認は手元では掛からない）
+npm run dev:private      # 非公開サイトを見る（手元では Access の確認を切って動かす）
 npm run deploy           # 緊急時だけ。手元から公開サイトを出す
 npm run deploy:private   # 緊急時だけ。手元から非公開サイトを出す
 ```
@@ -67,5 +95,14 @@ npm run deploy:private   # 緊急時だけ。手元から非公開サイトを�
 2. その Worker の Settings > Build に、上の表の Build command・Deploy command・Build watch paths を入れる。本番ブランチは `main`。プレビュービルドは無効にする（`preview_urls` を false にしてあるので URL は作られず、ビルド時間だけ使うため）
 3. 同じ手順で Worker `artifacts-private` を作り、Deploy command と watch paths を非公開側の値にする
 4. `artifacts-private` > Settings > Access で **All traffic** を保護し、ポリシーで開ける人を決める（`ap.motty93.com` と同じ形）
-5. 独自ドメインの DNS レコードと証明書は、最初のデプロイで Cloudflare が作る
-6. 非公開サイトを人に渡す前に、ログアウトした状態のブラウザで開き、ログイン画面に移ることを確かめる
+5. D1 を 2 つ作り、出てきた `database_id` を wrangler 設定に入れる。公開と非公開で分けているのは、公開 Worker のクエリにミスがあっても非公開の中身を読めないようにするため
+
+   ```bash
+   npx wrangler d1 create artifacts-public
+   npx wrangler d1 create artifacts-private
+   npm run db:remote   # 両方に schema.sql の表を作る
+   ```
+
+6. Rate limiting rule を 1 本置く（管理画面 > motty93.com > Security > Rate limiting rules）。`/api/` で始まるパスに、同じ IP から 1 分 120 回を超えたらブロック。Worker 側のレート制限はロケーションごとの数えなので、全体の歯止めはこちらで掛ける
+7. 独自ドメインの DNS レコードと証明書は、最初のデプロイで Cloudflare が作る
+8. 非公開サイトを人に渡す前に、ログアウトした状態のブラウザで開き、ログイン画面に移ることを確かめる。**Settings > Access は対象を All traffic にする**（Preview URLs のままだと独自ドメインは素通りする）

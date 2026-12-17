@@ -1,5 +1,5 @@
 // 公開する資料のサイト。URL を知っていれば誰でも開ける。
-// Cloudflare Workers Static Assets で sites/public/ をそのまま配る（Worker のコードは無し）。
+// Cloudflare Workers Static Assets で sites/public/ を配り、/api/* だけ Worker（src/）が処理する。
 //
 // デプロイは main への push で Cloudflare 側（Workers Builds）が実行する。
 // この設定ファイルは Git 連携でも要る。ビルド環境が実行するのは `wrangler deploy` で、
@@ -14,12 +14,30 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "artifacts",
   "compatibility_date": "2026-12-15",
+  "main": "src/worker.ts",
+  // 状態の保存先。表の形は schema.sql。クエリは必ず主キーの先頭で絞る（src/state.ts）。
+  // 非公開用の D1 はここに結び付けない。公開 Worker のクエリにミスがあっても、
+  // バインディングが無ければ非公開の中身は読めない
+  "d1_databases": [
+    { "binding": "DB", "database_name": "artifacts-public", "database_id": "bd8988b9-1ba5-4ac9-afe1-432be9c135eb" }
+  ],
+  // 呼びすぎを止める。数えるのは Cloudflare のロケーションごとなので、全体の歯止めは
+  // ゾーンの Rate limiting rules と組み合わせる（README の「呼びすぎと請求を止める」）
+  "ratelimits": [
+    { "name": "READ_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "WRITE_LIMITER", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
+  ],
+  "vars": {
+    "REQUIRE_ACCESS": "false",
+    "ALLOW_WRITE": "false"
+  },
   "routes": [{ "pattern": "artifacts.motty93.com", "custom_domain": true }],
   // 入口を独自ドメイン 1 つに絞る。workers.dev とプレビュー URL は索引から辿れない URL になるので閉じる
   "workers_dev": false,
   "preview_urls": false,
   "assets": {
     "directory": "./sites/public/",
+    "binding": "ASSETS",
     "not_found_handling": "404-page"
   },
   "observability": { "enabled": true }
