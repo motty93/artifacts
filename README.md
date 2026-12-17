@@ -48,6 +48,26 @@ Worker を 2 つに分けているのは、Cloudflare Access が Worker 単位�
 - 行の持ち主（subject）は、非公開サイトは Cloudflare Access でログインした人のメール、公開サイトは `anon`
 - 公開サイトを読み取り専用にしているのは、素通しのまま書き込みを開けると荒らしとスパムが入るため。開けるときは Turnstile とレート制限を先に入れる
 - ページ名と項目名に使えるのは英数字と `. _ -` の 64 文字まで
+- `HX-Request` 付き（htmx からの呼び出し）なら、そのまま差し込める HTML の断片が返る。それ以外は JSON
+
+### 共通部品とひな形
+
+状態を持つページは `template.html` をコピーして作る。読み込む部品は各サイトの `/lib/` にある。
+
+| 置き場 | 中身 |
+|---|---|
+| `lib/`（手で書く） | `base.css`（色・活字・フォーム部品）、`state.js`（htmx と Alpine のつなぎ、JS から読み書きする入れ物） |
+| `sites/*/lib/`（生成物） | 上の `lib/` と htmx・Alpine を `npm run vendor` が配ったもの。git には入れない |
+
+htmx と Alpine は CDN ではなく同梱する。版は `package.json` で固定され、CDN が応答しなくても資料が開けるため。
+
+役割分担:
+
+- **htmx**: サーバーとのやり取り。`hx-put="/api/state/<ページ>/<項目>"` で保存する
+- **Alpine**: 画面の中だけの状態（開閉・タブ・選んだ値の見た目）
+- htmx が中身を差し替えたあと、その中の Alpine は初期化されない。`lib/state.js` が `htmx.onLoad` で `Alpine.initTree` を呼んでいる
+
+ラジオは組ごとに `<form>` で囲み、入力欄の `name` は `value` にする（項目名は URL に入っているので、欄の名前は値を運ぶだけ）。テキストエリアは `hx-trigger="keyup changed delay:800ms"` にして、打ち終わりを待ってから送る。
 
 ## 呼びすぎと請求を止める
 
@@ -66,10 +86,10 @@ D1 は「返した行」ではなく「読んだ行」で課金される。索�
 
 | Worker | 配るもの | Build command | Deploy command | Build watch paths |
 |---|---|---|---|---|
-| `artifacts` | `sites/public/` | `npm run index` | `npx wrangler deploy` | `sites/public/*` `src/*` `scripts/*` `wrangler.jsonc` `package.json` |
-| `artifacts-private` | `sites/private/` | `npm run index` | `npx wrangler deploy --config wrangler.private.jsonc` | `sites/private/*` `src/*` `scripts/*` `wrangler.private.jsonc` `package.json` |
+| `artifacts` | `sites/public/` | `npm run index` | `npx wrangler deploy` | `sites/public/*` `src/*` `lib/*` `scripts/*` `wrangler.jsonc` `package.json` |
+| `artifacts-private` | `sites/private/` | `npm run index` | `npx wrangler deploy --config wrangler.private.jsonc` | `sites/private/*` `src/*` `lib/*` `scripts/*` `wrangler.private.jsonc` `package.json` |
 
-同じリポジトリに Worker を 2 つつなぐ。資料の置き場だけ分けてあるので、公開側の資料を足しても非公開側はビルドされない。Worker のコード（`src/`）は共有なので、両方の watch paths に入れる。
+同じリポジトリに Worker を 2 つつなぐ。資料の置き場だけ分けてあるので、公開側の資料を足しても非公開側はビルドされない。Worker のコード（`src/`）と共通部品（`lib/`）は両サイトで共有なので、両方の watch paths に入れる。
 
 各サイトの `index.html` は生成物で、git には入れない（`.gitignore`）。Build command を設定し忘れると、索引だけ無いサイトになる。
 

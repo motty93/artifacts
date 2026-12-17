@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>テロップ画面の改善案のレビュー</title>
+<meta name="description" content="テロップ画面の改善案に、判定とメモを付けて残すページ">
+<meta name="date" content="2026-12-17">
+<meta name="keywords" content="voxlab,ui,review">
+<link rel="stylesheet" href="/lib/base.css">
+<script defer src="/lib/vendor/htmx.min.js"></script>
+<script defer src="/lib/vendor/alpine.min.js"></script>
+<script defer src="/lib/state.js"></script>
+</head>
+<body>
+<main>
+  <h1>テロップ画面の改善案のレビュー</h1>
+  <p class="lead">資料は <a href="20260914-telop-screen">テロップ画面の改善案</a>。判定とメモはこのページに残る。</p>
+
+  <!-- 保存する欄。hx-put の URL は /api/state/<ページ名>/<項目名>。
+       <ページ名> はこの資料に付ける名前（ファイル名に揃えると迷わない）。
+       ラジオは form で囲む。name が同じものが 1 つの組になるので、組ごとに form を分ける。 -->
+  <h2>判定</h2>
+  <form class="card">
+    <div class="choices">
+      <label><input type="radio" name="value" value="このまま出す"
+        hx-put="/api/state/telop-screen/verdict" hx-target="#st-verdict"> このまま出す</label>
+      <label><input type="radio" name="value" value="直したい"
+        hx-put="/api/state/telop-screen/verdict" hx-target="#st-verdict"> 直したい</label>
+      <label><input type="radio" name="value" value="わからない"
+        hx-put="/api/state/telop-screen/verdict" hx-target="#st-verdict"> わからない</label>
+    </div>
+    <p class="status" id="st-verdict"></p>
+  </form>
+
+  <!-- テキストエリアは、打ち終わりを待ってから送る（delay で待つ。1 文字ごとに送らない） -->
+  <h2>メモ</h2>
+  <form class="card">
+    <textarea name="value" placeholder="気づいたことを書く"
+      hx-put="/api/state/telop-screen/memo" hx-trigger="keyup changed delay:800ms" hx-target="#st-memo"></textarea>
+    <p class="status" id="st-memo"></p>
+  </form>
+
+  <!-- 入っている値を読む。hx-trigger="load" で開いたときに 1 回だけ取りに行く -->
+  <h2>入っている値</h2>
+  <div class="card" hx-get="/api/state/telop-screen" hx-trigger="load" hx-target="this">読み込み中…</div>
+
+  <!-- 画面の中だけの状態は Alpine。サーバーには何も送らない -->
+  <div x-data="{ open: false }" class="card">
+    <button type="button" @click="open = !open" x-text="open ? '補足を閉じる' : '補足を開く'"></button>
+    <div x-show="open" x-cloak>
+      <p>ここに補足。</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

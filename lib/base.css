@@ -1,0 +1,95 @@
+/* 資料のページが共通で使う土台。色・活字・フォーム部品だけを決め、見た目の作り込みは各ページに任せる。
+   索引（scripts/build-index.mjs が作る index.html）と同じ色を使う。 */
+:root {
+  --bg: #fff;
+  --fg: #1a1a1a;
+  --sub: #666;
+  --line: #e5e5e5;
+  --link: #0b5fff;
+  --ok: #0a7c3f;
+  --ng: #b3261e;
+  --card: #fafafa;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181c;
+    --fg: #e8e8e8;
+    --sub: #9aa0a6;
+    --line: #2c2f35;
+    --link: #7fb0ff;
+    --ok: #4ade80;
+    --ng: #ff8a80;
+    --card: #1d2026;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 3rem 1.25rem 5rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  line-height: 1.7;
+}
+main { max-width: 44rem; margin: 0 auto; }
+h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; }
+p { margin: .5rem 0; }
+a { color: var(--link); }
+.lead { color: var(--sub); margin: 0 0 2rem; }
+
+/* 判定やメモを置く枠 */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+.card > :first-child { margin-top: 0; }
+.card > :last-child { margin-bottom: 0; }
+
+/* ラジオボタンは横並びのボタン風にする。触る的を大きくするため */
+.choices { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .45rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  cursor: pointer;
+}
+.choices input { accent-color: var(--link); }
+.choices label:has(input:checked) { border-color: var(--link); color: var(--link); }
+
+textarea, input[type="text"] {
+  width: 100%;
+  padding: .6rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  line-height: 1.6;
+}
+textarea { min-height: 6rem; resize: vertical; }
+
+button {
+  padding: .45rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { border-color: var(--link); color: var(--link); }
+
+/* 保存の結果。htmx が差し替える場所 */
+.status { font-size: .85rem; color: var(--sub); min-height: 1.4em; }
+.status[data-state="ok"] { color: var(--ok); }
+.status[data-state="ng"] { color: var(--ng); }
+.htmx-request .status { opacity: .5; }

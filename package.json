@@ -3,17 +3,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "index": "node scripts/build-index.mjs sites/public 公開の資料 && node scripts/build-index.mjs sites/private 非公開の資料",
+    "index": "npm run vendor && node scripts/build-index.mjs sites/public 公開の資料 && node scripts/build-index.mjs sites/private 非公開の資料",
     "typecheck": "tsc --noEmit",
     "dev": "npm run index && npx wrangler dev",
     "dev:private": "npm run index && npx wrangler dev --config wrangler.private.jsonc --var REQUIRE_ACCESS:false",
     "db:local": "npx wrangler d1 execute artifacts-public --local --file=schema.sql && npx wrangler d1 execute artifacts-private --local --file=schema.sql --config wrangler.private.jsonc",
     "db:remote": "npx wrangler d1 execute artifacts-public --remote --file=schema.sql && npx wrangler d1 execute artifacts-private --remote --file=schema.sql --config wrangler.private.jsonc",
     "deploy": "npm run index && npx wrangler deploy",
-    "deploy:private": "npm run index && npx wrangler deploy --config wrangler.private.jsonc"
+    "deploy:private": "npm run index && npx wrangler deploy --config wrangler.private.jsonc",
+    "vendor": "node scripts/vendor.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20251201.0",
+    "alpinejs": "^3.17.6",
+    "htmx.org": "^2.0.11",
     "typescript": "^5.7.0",
     "wrangler": "^4"
   },

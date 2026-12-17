@@ -2,3 +2,5 @@ node_modules/
 .wrangler/
 # 索引はビルドのたびに作り直す生成物。コミットすると、資料を足すたびに差分が出て履歴が読みにくくなる
 sites/*/index.html
+# 各サイトの lib/ は scripts/vendor.mjs が作る生成物（元は lib/ と node_modules）
+sites/*/lib/

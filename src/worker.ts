@@ -21,7 +21,18 @@ export default {
     }
 
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/state")) return handleState(request, env, url, subject);
+    if (url.pathname.startsWith("/api/state")) {
+      try {
+        return await handleState(request, env, url, subject);
+      } catch (e) {
+        // 中の事情（SQL の文面など）は返さない。詳しくは Workers のログで見る
+        console.error("state", e);
+        return new Response('{"error":"保存先で問題が起きた"}', {
+          status: 500,
+          headers: { "content-type": "application/json; charset=utf-8" },
+        });
+      }
+    }
     if (url.pathname.startsWith("/api/")) return new Response("Not Found", { status: 404 });
 
     return env.ASSETS.fetch(request);
